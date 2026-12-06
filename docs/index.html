@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYROX Chapter 10 — Interactive Video Presentation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #050806;
+      color: #e6f7ea;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .ar-grid {
+      background-image:
+        linear-gradient(rgba(74, 222, 128, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(74, 222, 128, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .ar-scanlines::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 3px,
+        rgba(0, 0, 0, 0.14) 4px
+      );
+      opacity: 0.45;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateY(14px) scale(0.992);
+      pointer-events: none;
+      transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 44px 20px;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .slide .anim {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide.active .anim { opacity: 1; transform: translateY(0); }
+    .slide.active .d1 { transition-delay: 0.06s; }
+    .slide.active .d2 { transition-delay: 0.15s; }
+    .slide.active .d3 { transition-delay: 0.24s; }
+    .slide.active .d4 { transition-delay: 0.33s; }
+
+    .glass-card {
+      background: linear-gradient(180deg, rgba(16, 28, 20, 0.88) 0%, rgba(10, 18, 13, 0.94) 100%);
+      border: 1px solid rgba(74, 222, 128, 0.22);
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .glass-card-glow {
+      background: linear-gradient(180deg, rgba(18, 36, 23, 0.92) 0%, rgba(10, 20, 13, 0.96) 100%);
+      border: 1.5px solid rgba(94, 242, 104, 0.65);
+      border-radius: 18px;
+      box-shadow: 0 0 28px rgba(74, 222, 128, 0.12), 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .neon-text {
+      color: #6df779;
+      text-shadow: 0 0 18px rgba(94, 242, 104, 0.28);
+    }
+    .hud-border {
+      border: 1px solid rgba(94, 242, 104, 0.5);
+      box-shadow: inset 0 0 18px rgba(74, 222, 128, 0.08), 0 0 24px rgba(74, 222, 128, 0.16);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+    .pulse-dot { animation: pulseDot 1.4s ease-in-out infinite; }
+
+    .ex-pill {
+      transition: all 0.2s ease;
+    }
+    .ex-pill.active {
+      background: #5ef268;
+      color: #050806;
+      border-color: #5ef268;
+      font-weight: 800;
+      box-shadow: 0 0 14px rgba(94, 242, 104, 0.35);
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen bg-[#050806]">
+
+  <!-- Top Green Accent Bar -->
+  <div class="h-1.5 w-full bg-gradient-to-r from-[#34d399] via-[#5ef268] to-[#22c55e] shrink-0"></div>
+
+  <!-- Main Stage -->
+  <main id="stage" class="relative flex-1 w-full overflow-hidden ar-grid ar-scanlines flex items-center justify-center">
+    <div id="deck" class="relative w-full h-full max-w-[1360px] max-h-[780px] mx-auto">
+
+      <!-- ==================== SLIDE 1: TITLE ==================== -->
+      <section class="slide active" data-title="Title & HUD">
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center my-auto">
+          <div class="lg:col-span-7 flex flex-col gap-5">
+            <div class="anim d1 flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl border-2 border-[#5ef268] bg-[#08120a] flex items-center justify-center shadow-[0_0_16px_rgba(94,242,104,0.25)] shrink-0">
+                <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none">
+                  <circle cx="30" cy="14" r="5" fill="#5ef268"/>
+                  <path d="M29 22 L27 38 M29 24 L18 30 M29 24 L40 31 M27 38 L15 49 M27 38 L38 45 L33 55" stroke="#5ef268" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="41" y="21" fill="#5ef268" font-size="15" font-weight="800" font-family="sans-serif">10</text>
+                </svg>
+              </div>
+              <div class="px-3.5 py-1.5 rounded-full border border-[#5ef268]/60 bg-[#0d1f12] text-[#6df779] text-xs font-bold tracking-widest uppercase flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#5ef268] pulse-dot"></span>
+                ROKID GLASSES · AIUI 0.19.0
+              </div>
+            </div>
+
+            <div class="anim d2">
+              <h1 class="text-5xl lg:text-6xl font-extrabold tracking-tight text-[#d8ffe0] leading-tight">
+                HYROX <span class="neon-text">Chapter 10</span>
+              </h1>
+              <p class="mt-2 text-lg lg:text-xl text-[#a8c9b0]">
+                Hands-free 10 / 5-min AR workout coach.
+              </p>
+            </div>
+
+            <!-- Concise Core Value Grid -->
+            <div class="anim d3 grid grid-cols-2 gap-3.5">
+              <div class="glass-card-glow p-4">
+                <div class="text-sm font-bold text-[#6df779]">Posture Guide HUD</div>
+                <div class="text-xs text-[#a8c9b0] mt-1">Real-time form cues in green AR view</div>
+              </div>
+              <div class="glass-card p-4">
+                <div class="text-sm font-bold text-[#6df779]">Auto + Manual Count</div>
+                <div class="text-xs text-[#a8c9b0] mt-1">3-axis sensor with instant button backup</div>
+              </div>
+              <div class="glass-card p-4">
+                <div class="text-sm font-bold text-[#6df779]">8-Stage Chapter</div>
+                <div class="text-xs text-[#a8c9b0] mt-1">4 runs + 4 HYROX stations (10 or 5 min)</div>
+              </div>
+              <div class="glass-card p-4">
+                <div class="text-sm font-bold text-[#6df779]">Gamified Local XP</div>
+                <div class="text-xs text-[#a8c9b0] mt-1">Combos (x3.0), ranks &amp; 100% offline save</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Live Simulated Rokid AR HUD -->
+          <div class="lg:col-span-5 anim d4">
+            <div class="rounded-2xl bg-[#020503] hud-border p-4 font-mono">
+              <div class="flex items-center justify-between text-[11px] text-[#5ef268]/70 mb-2">
+                <span>LIVE AR HUD (_current)</span>
+                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#5ef268] pulse-dot"></span>30 Hz</span>
+              </div>
+              <div class="rounded-xl border border-[#5ef268]/35 bg-black p-4 space-y-3.5">
+                <div class="flex items-center justify-between border-b border-[#5ef268]/25 pb-2.5 text-xs">
+                  <span class="text-[#8ef997] font-semibold">HYROX CH.01 · 10M [STD]</span>
+                  <div class="flex items-center gap-1.5">
+                    <span id="hud-pts" class="px-2 py-0.5 rounded border border-[#5ef268]/50 text-[#6df779]">240 PTS · x1.5</span>
+                    <span class="px-2 py-0.5 rounded bg-[#5ef268]/20 border border-[#5ef268] text-[#6df779]">RUN</span>
+                  </div>
+                </div>
+                <div class="flex items-start justify-between">
+                  <div>
+                    <div class="text-xs text-[#5ef268]/80">1/8 · RUN 1</div>
+                    <div class="text-xl font-bold text-[#d8ffe0] mt-0.5">Warm-up Shuttle Run</div>
+                    <div class="text-xs text-[#7bc984] mt-1">Eyes ahead · Elbows 90° · Light steps</div>
+                  </div>
+                  <div class="text-right">
+                    <div id="hud-timer" class="text-3xl font-bold text-[#6df779] tabular-nums">00:48</div>
+                    <div class="text-[11px] text-[#5ef268]/70">TOTAL 09:48</div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="rounded-lg border border-[#5ef268]/35 bg-[#061208] p-2.5">
+                    <div class="text-[11px] text-[#5ef268]/75">STEPS</div>
+                    <div class="text-lg font-bold text-[#d8ffe0] mt-0.5 tabular-nums"><span id="hud-steps">42</span> <span class="text-xs text-[#5ef268]/70">/ 110</span></div>
+                    <div class="w-full h-1.5 bg-[#0d2412] rounded-full mt-1.5 overflow-hidden">
+                      <div id="hud-bar" class="h-full bg-[#5ef268] transition-all duration-300" style="width: 38%"></div>
+                    </div>
+                  </div>
+                  <div class="rounded-lg border border-[#5ef268]/35 bg-[#061208] p-2.5">
+                    <div class="text-[11px] text-[#5ef268]/75">COMBO / RANK</div>
+                    <div id="hud-combo" class="text-lg font-bold text-[#6df779] mt-0.5">7x · PRO</div>
+                    <div class="text-[11px] text-[#7bc984] mt-1">168 spm</div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-[#5ef268]/20 text-xs">
+                  <span class="text-[#5ef268]/75">Touchpad: Pause</span>
+                  <span class="px-3 py-1 rounded border border-[#5ef268]/60 text-[#6df779] bg-[#0b1f10]">+10 STEPS</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="flex items-center justify-between text-xs font-mono text-[#62856a] pt-3 border-t border-[#5ef268]/15">
+          <span>HYROX CHAPTER 10 · ROKID AIUI 0.19.0</span>
+          <span>1 / 5</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 2: 01. PROBLEM & SOLUTION ==================== -->
+      <section class="slide" data-title="01. Problem & Solution">
+        <div class="anim d1">
+          <div class="text-xs font-mono uppercase tracking-widest text-[#5ef268] mb-1">Section 01</div>
+          <h2 class="text-3xl lg:text-4xl font-extrabold text-[#d8ffe0]">01. Problem &amp; AR Solution</h2>
+          <p class="text-base text-[#97b89e] mt-1">Looking down at your phone breaks posture — keep your head up with AR.</p>
+        </div>
+
+        <div class="flex-1 flex flex-col justify-center gap-5 my-4">
+          <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-stretch">
+            <div class="md:col-span-5 anim d2 glass-card p-6">
+              <div class="flex items-center gap-2.5 mb-4">
+                <span class="px-2.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-bold">PROBLEM</span>
+                <h3 class="text-lg font-bold text-[#d8ffe0]">Phone Workouts</h3>
+              </div>
+              <ul class="space-y-4 text-sm lg:text-base text-[#b9d4bf]">
+                <li class="flex items-center gap-3"><span class="text-amber-400 font-bold">✕</span><span><strong class="text-[#e6f7ea]">Broken focus:</strong> checking timer &amp; next move</span></li>
+                <li class="flex items-center gap-3"><span class="text-amber-400 font-bold">✕</span><span><strong class="text-[#e6f7ea]">Bad posture:</strong> head drops mid-exercise</span></li>
+                <li class="flex items-center gap-3"><span class="text-amber-400 font-bold">✕</span><span><strong class="text-[#e6f7ea]">Sweaty taps:</strong> hard to log reps manually</span></li>
+                <li class="flex items-center gap-3"><span class="text-amber-400 font-bold">✕</span><span><strong class="text-[#e6f7ea]">Early drop-off:</strong> no real-time motivation</span></li>
+              </ul>
+            </div>
+
+            <div class="md:col-span-1 anim d3 flex items-center justify-center">
+              <div class="w-11 h-11 rounded-full border border-[#5ef268]/60 bg-[#0d2413] flex items-center justify-center text-[#6df779]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </div>
+            </div>
+
+            <div class="md:col-span-5 anim d3 glass-card-glow p-6">
+              <div class="flex items-center gap-2.5 mb-4">
+                <span class="px-2.5 py-0.5 rounded bg-[#5ef268]/20 border border-[#5ef268] text-[#6df779] text-xs font-bold">SOLUTION</span>
+                <h3 class="text-lg font-bold text-[#6df779]">Chapter 10 AR HUD</h3>
+              </div>
+              <ul class="space-y-4 text-sm lg:text-base text-[#c8e6ce]">
+                <li class="flex items-center gap-3"><span class="text-[#5ef268] font-bold">✓</span><span><strong class="text-[#e6f7ea]">Heads-up HUD:</strong> eyes forward, spine aligned</span></li>
+                <li class="flex items-center gap-3"><span class="text-[#5ef268] font-bold">✓</span><span><strong class="text-[#e6f7ea]">Hands-free:</strong> head nod &amp; temple touchpad</span></li>
+                <li class="flex items-center gap-3"><span class="text-[#5ef268] font-bold">✓</span><span><strong class="text-[#e6f7ea]">Auto + fallback:</strong> sensor count + safe button</span></li>
+                <li class="flex items-center gap-3"><span class="text-[#5ef268] font-bold">✓</span><span><strong class="text-[#e6f7ea]">10 / 5-min loop:</strong> 8 stages → XP &amp; rank</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="anim d4 glass-card px-5 py-3.5">
+            <div class="flex items-center justify-between text-xs font-mono text-[#7ca886] mb-2">
+              <span>8-STAGE CHAPTER FLOW (4 RUNS + 4 STATIONS)</span>
+              <span class="text-[#6df779]">10 MIN OR 5 MIN</span>
+            </div>
+            <div class="grid grid-cols-4 lg:grid-cols-8 gap-2 text-center text-xs font-semibold">
+              <div class="py-1.5 rounded-lg bg-[#0c1f11] border border-[#5ef268]/30 text-[#9be8a4]">1. Run</div>
+              <div class="py-1.5 rounded-lg bg-[#112e18] border border-[#5ef268]/65 text-[#6df779]">2. Burpee</div>
+              <div class="py-1.5 rounded-lg bg-[#0c1f11] border border-[#5ef268]/30 text-[#9be8a4]">3. Run</div>
+              <div class="py-1.5 rounded-lg bg-[#112e18] border border-[#5ef268]/65 text-[#6df779]">4. Lunge</div>
+              <div class="py-1.5 rounded-lg bg-[#0c1f11] border border-[#5ef268]/30 text-[#9be8a4]">5. Run</div>
+              <div class="py-1.5 rounded-lg bg-[#112e18] border border-[#5ef268]/65 text-[#6df779]">6. Wall Ball</div>
+              <div class="py-1.5 rounded-lg bg-[#0c1f11] border border-[#5ef268]/30 text-[#9be8a4]">7. Run</div>
+              <div class="py-1.5 rounded-lg bg-[#112e18] border border-[#5ef268]/65 text-[#6df779]">8. SkiErg</div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="flex items-center justify-between text-xs font-mono text-[#62856a] pt-3 border-t border-[#5ef268]/15">
+          <span>HYROX CHAPTER 10 · ROKID AIUI 0.19.0</span>
+          <span>2 / 5</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 3: 02. SENSOR & CONTROLS ==================== -->
+      <section class="slide" data-title="02. Sensor & Controls">
+        <div class="anim d1">
+          <div class="text-xs font-mono uppercase tracking-widest text-[#5ef268] mb-1">Section 02</div>
+          <h2 class="text-3xl lg:text-4xl font-extrabold text-[#d8ffe0]">02. Sensor Engine &amp; Hands-free Control</h2>
+          <p class="text-base text-[#97b89e] mt-1">Accurate rep counting with smart guards against false triggers.</p>
+        </div>
+
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch my-4">
+          <div class="anim d2 glass-card-glow p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-lg font-bold text-[#6df779]">3-Axis Accelerometer (30 Hz)</h3>
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-[#5ef268]/15 text-[#6df779]">LIVE WAVE</span>
+              </div>
+              <div class="rounded-xl bg-black/90 border border-[#5ef268]/35 p-2.5 mb-4">
+                <canvas id="accelCanvas" width="520" height="96" class="w-full h-[88px] block"></canvas>
+                <div class="flex items-center justify-between text-[11px] font-mono text-[#7ca886] mt-1 px-1">
+                  <span>— Dynamic Δ (Gravity Filtered)</span>
+                  <span class="text-[#6df779]">● Rep Peak Detected</span>
+                </div>
+              </div>
+              <ul class="space-y-2.5 text-sm text-[#c8e6ce]">
+                <li><strong class="text-[#e6f7ea]">▸ Auto calibration:</strong> m/s² vs g unit detection</li>
+                <li><strong class="text-[#e6f7ea]">▸ Gravity filter (EMA):</strong> isolates pure movement</li>
+                <li><strong class="text-[#e6f7ea]">▸ Cooldown filter:</strong> blocks double-counting</li>
+                <li><strong class="text-[#e6f7ea]">▸ 3s safe fallback:</strong> auto-switches to manual button</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="anim d3 glass-card p-5 flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-[#6df779] mb-3">Hands-free Safeguards</h3>
+              <div class="grid grid-cols-2 gap-2.5 mb-4">
+                <div class="rounded-xl bg-[#0a1d0f] border border-[#5ef268]/45 p-3">
+                  <div class="text-[11px] font-mono text-[#6df779]">IDLE / PAUSED</div>
+                  <div class="text-sm font-bold text-[#d8ffe0] mt-1">Head Nod ON</div>
+                  <div class="text-xs text-[#97b89e]">Start / Resume / Retry</div>
+                </div>
+                <div class="rounded-xl bg-[#19150b] border border-amber-400/40 p-3">
+                  <div class="text-[11px] font-mono text-amber-300">WORKOUT ACTIVE</div>
+                  <div class="text-sm font-bold text-[#d8ffe0] mt-1">Head Nod OFF</div>
+                  <div class="text-xs text-[#b8b097]">No run/burpee misreads</div>
+                </div>
+              </div>
+              <ul class="space-y-3 text-sm text-[#c8e6ce]">
+                <li><strong class="text-[#e6f7ea]">▸ Temple touchpad:</strong> reliable Enter / GlobalHook control</li>
+                <li><strong class="text-[#e6f7ea]">▸ Tap debounce (350 ms):</strong> prevents accidental double-taps</li>
+                <li><strong class="text-[#e6f7ea]">▸ Auto-pause on exit:</strong> saves progress cleanly on <code class="text-[#6df779]">onHide</code></li>
+                <li><strong class="text-[#e6f7ea]">▸ Clean teardown:</strong> releases sensor on pause &amp; unload</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <footer class="flex items-center justify-between text-xs font-mono text-[#62856a] pt-3 border-t border-[#5ef268]/15">
+          <span>HYROX CHAPTER 10 · ROKID AIUI 0.19.0</span>
+          <span>3 / 5</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 4: 03. GAMIFIED REWARDS ==================== -->
+      <section class="slide" data-title="03. Rewards & XP">
+        <div class="anim d1">
+          <div class="text-xs font-mono uppercase tracking-widest text-[#5ef268] mb-1">Section 03</div>
+          <h2 class="text-3xl lg:text-4xl font-extrabold text-[#d8ffe0]">03. Gamified Rewards &amp; Local XP</h2>
+          <p class="text-base text-[#97b89e] mt-1">Stay in rhythm to multiply points — 100% private and offline.</p>
+        </div>
+
+        <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch my-5">
+          <div class="anim d2 glass-card-glow p-5 flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-[#6df779] mb-3">Combo Multiplier</h3>
+              <div class="grid grid-cols-4 gap-1.5 mb-4 text-center font-mono">
+                <div class="py-2 rounded-lg bg-[#09180d] border border-[#5ef268]/25"><div class="text-[11px] text-[#7ca886]">1+</div><div class="text-sm font-bold text-[#b9e8c2]">x1.0</div></div>
+                <div class="py-2 rounded-lg bg-[#0c2412] border border-[#5ef268]/45"><div class="text-[11px] text-[#7ca886]">5+</div><div class="text-sm font-bold text-[#8ef997]">x1.5</div></div>
+                <div class="py-2 rounded-lg bg-[#103018] border border-[#5ef268]/70"><div class="text-[11px] text-[#7ca886]">12+</div><div class="text-sm font-bold text-[#6df779]">x2.0</div></div>
+                <div class="py-2 rounded-lg bg-[#164221] border border-[#5ef268]"><div class="text-[11px] text-[#a8f5b0]">24+</div><div class="text-sm font-extrabold text-[#d8ffe0]">x3.0</div></div>
+              </div>
+              <ul class="space-y-2.5 text-sm text-[#c8e6ce]">
+                <li>▸ Move within <strong class="text-[#e6f7ea]">4 s</strong> to build streak</li>
+                <li>▸ Resets after <strong class="text-[#e6f7ea]">5 s</strong> idle</li>
+              </ul>
+            </div>
+            <div class="pt-3 border-t border-[#5ef268]/20 text-xs font-mono text-[#7ca886]">INSTANT RHYTHM FEEDBACK</div>
+          </div>
+
+          <div class="anim d3 glass-card p-5 flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-[#6df779] mb-3">Bonuses &amp; Ranks</h3>
+              <div class="space-y-2 mb-4">
+                <div class="flex justify-between p-2.5 rounded-xl bg-[#08140b] border border-[#5ef268]/25 text-sm"><span>Stage Clear</span><span class="font-mono font-bold text-[#6df779]">+100 PTS</span></div>
+                <div class="flex justify-between p-2.5 rounded-xl bg-[#08140b] border border-[#5ef268]/35 text-sm"><span>Target Hit</span><span class="font-mono font-bold text-[#6df779]">+150 PTS</span></div>
+                <div class="flex justify-between p-2.5 rounded-xl bg-[#0d2413] border border-[#5ef268]/60 text-sm font-semibold"><span>Chapter Finish</span><span class="font-mono font-extrabold text-[#6df779]">+300 PTS</span></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-mono font-bold">
+                <span class="px-2 py-1 rounded bg-[#0c1d11] text-[#8ab894]">ROOKIE</span>
+                <span class="text-[#5ef268]/50">→</span>
+                <span class="px-2 py-1 rounded bg-[#0f2916] text-[#9be8a4]">FINISHER</span>
+                <span class="text-[#5ef268]/50">→</span>
+                <span class="px-2 py-1 rounded bg-[#14381d] text-[#6df779]">PRO</span>
+                <span class="text-[#5ef268]/50">→</span>
+                <span class="px-2 py-1 rounded bg-[#5ef268] text-black">ELITE</span>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-[#5ef268]/20 text-xs font-mono text-[#7ca886]">SCALED PER 10 / 5-MIN MODE</div>
+          </div>
+
+          <div class="anim d4 glass-card p-5 flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-[#6df779] mb-3">Local XP &amp; Privacy</h3>
+              <div class="p-3 rounded-xl bg-[#07120a] border border-[#5ef268]/25 mb-3.5">
+                <div class="flex justify-between text-xs font-mono mb-1.5">
+                  <span class="text-[#6df779] font-bold">LV. 4 ATHLETE</span>
+                  <span class="text-[#97b89e]">740 / 1,000 XP</span>
+                </div>
+                <div class="w-full h-2 bg-[#0f2414] rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-[#22c55e] to-[#6df779]" style="width: 74%"></div>
+                </div>
+              </div>
+              <ul class="space-y-2 text-sm text-[#c8e6ce]">
+                <li>▸ Level up every <strong class="text-[#e6f7ea]">1,000 XP</strong></li>
+                <li>▸ Tracks <strong class="text-[#6df779]">NEW BEST</strong> in <code class="text-xs text-[#8ef997]">localStorage</code></li>
+                <li>▸ <strong class="text-[#e6f7ea]">Zero servers, accounts, or permissions</strong></li>
+              </ul>
+            </div>
+            <div class="pt-3 border-t border-[#5ef268]/20 text-xs font-mono text-[#7ca886]">100% ON-DEVICE PRIVACY</div>
+          </div>
+        </div>
+
+        <footer class="flex items-center justify-between text-xs font-mono text-[#62856a] pt-3 border-t border-[#5ef268]/15">
+          <span>HYROX CHAPTER 10 · ROKID AIUI 0.19.0</span>
+          <span>4 / 5</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 5: 04. NEXT STEP: LIVE ANIMATED HUD UI ==================== -->
+      <section class="slide" data-title="04. Next Step: Live Pose UI">
+        <div class="anim d1">
+          <div class="text-xs font-mono uppercase tracking-widest text-[#5ef268] mb-1">Section 04 · Roadmap</div>
+          <h2 class="text-3xl lg:text-4xl font-extrabold text-[#d8ffe0]">04. Next Step: Live Pose Animation HUD</h2>
+          <p class="text-base text-[#97b89e] mt-1">Rep-synced stick-figure animations running directly inside the monochrome AR HUD.</p>
+        </div>
+
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-4">
+          <!-- Left: LIVE ANIMATED ROKID HUD DEMO (Exact Original Layout) -->
+          <div class="lg:col-span-7 anim d2">
+            <div class="rounded-2xl bg-[#020503] hud-border p-3">
+              <div class="flex items-center justify-between text-[11px] font-mono text-[#5ef268]/80 mb-2 px-1">
+                <span class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-[#5ef268] pulse-dot"></span>
+                  LIVE AR HUD DEMO (AUTO-CYCLING)
+                </span>
+                <div class="flex gap-1.5">
+                  <button class="ex-pill active px-2 py-0.5 rounded border border-[#5ef268]/40 text-[10px] cursor-pointer" data-ex="0">버피</button>
+                  <button class="ex-pill px-2 py-0.5 rounded border border-[#5ef268]/40 text-[10px] text-[#8ef997] cursor-pointer" data-ex="1">러닝</button>
+                  <button class="ex-pill px-2 py-0.5 rounded border border-[#5ef268]/40 text-[10px] text-[#8ef997] cursor-pointer" data-ex="2">런지</button>
+                  <button class="ex-pill px-2 py-0.5 rounded border border-[#5ef268]/40 text-[10px] text-[#8ef997] cursor-pointer" data-ex="3">스쿼트</button>
+                </div>
+              </div>
+
+              <!-- Exact Original Monochrome AR Screen -->
+              <div class="rounded-xl border border-[#5ef268]/35 bg-black p-4 space-y-2.5">
+                <!-- Header Row -->
+                <div class="flex items-center justify-between border-b border-[#5ef268]/30 pb-2 text-xs">
+                  <span class="text-[#d8ffe0] font-semibold tracking-tight">HYROX CH.01 · 10분 챌린지 [STD]</span>
+                  <div class="flex items-center gap-1.5 font-mono">
+                    <span id="livePtsBadge" class="px-2 py-0.5 rounded border border-[#5ef268]/45 text-[#d8ffe0] text-[11px]">345 PTS · x2.0</span>
+                    <span class="px-2 py-0.5 rounded border border-[#5ef268] text-[#6df779] text-[11px] font-semibold">[진행]</span>
+                  </div>
+                </div>
+
+                <!-- Stage & Timer Row -->
+                <div class="flex items-start justify-between">
+                  <div>
+                    <div id="liveStageTag" class="text-[11px] font-semibold text-[#5ef268]">2/8 · STN 1 (STATION)</div>
+                    <div id="liveExName" class="text-2xl font-bold text-[#e6f7ea] leading-tight mt-0.5">버피</div>
+                    <div id="liveExSummary" class="text-xs text-[#97b89e] mt-0.5">가슴 바닥 · 코어 고정 · 점프 시 팔 머리 위</div>
+                  </div>
+                  <div class="text-right font-mono">
+                    <div id="liveTimer" class="text-3xl font-bold text-[#6df779] tabular-nums leading-none">00:12</div>
+                    <div id="liveTotalTimer" class="text-[11px] text-[#7ca886] mt-1">전체 08:30</div>
+                  </div>
+                </div>
+
+                <!-- 2-Column Metric Cards -->
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="rounded-lg border border-[#5ef268]/35 bg-[#040c06] px-3 py-2">
+                    <div id="liveTrackLabel" class="text-[11px] text-[#5ef268]">트래킹 (회)</div>
+                    <div id="liveExCount" class="text-base font-bold text-[#e6f7ea] mt-0.5 tabular-nums">2 / 10</div>
+                  </div>
+                  <div class="rounded-lg border border-[#5ef268]/35 bg-[#040c06] px-3 py-2">
+                    <div class="text-[11px] text-[#5ef268]">콤보 / 등급</div>
+                    <div id="liveComboRank" class="text-base font-bold text-[#e6f7ea] mt-0.5">21연속 · FINISHER</div>
+                  </div>
+                </div>
+
+                <!-- FORM GUIDE Card (Exact Match) -->
+                <div class="rounded-lg border border-[#5ef268]/40 bg-[#030905] px-4 py-3 grid grid-cols-12 gap-3 items-center">
+                  <!-- Animated Stick Figure -->
+                  <div class="col-span-4 flex items-center justify-center">
+                    <svg id="livePoseSvg" viewBox="0 0 120 120" class="w-24 h-24" stroke="#6df779" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                      <circle id="pHead" cx="60" cy="24" r="10" fill="#6df779" stroke="none"/>
+                      <path id="pBody" d="M60 35 L60 68"/>
+                      <path id="pArms" d="M60 42 L40 58 M60 42 L80 58"/>
+                      <path id="pLegs" d="M60 68 L45 104 M60 68 L75 104"/>
+                    </svg>
+                  </div>
+                  <!-- Form Guide Bullets & Bar -->
+                  <div class="col-span-8 flex flex-col justify-between gap-1.5">
+                    <div class="text-[11px] font-bold text-[#5ef268] tracking-wider uppercase">FORM GUIDE</div>
+                    <div class="space-y-0.5 text-xs text-[#e6f7ea]">
+                      <div id="liveCue1">• 가슴 바닥</div>
+                      <div id="liveCue2">• 코어 고정</div>
+                      <div id="liveCue3">• 점프 시 팔 머리 위</div>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full border border-[#5ef268]/50 bg-black overflow-hidden mt-1">
+                      <div id="liveExBar" class="h-full bg-[#6df779] rounded-full transition-all duration-150" style="width: 20%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bottom Pause Button -->
+                <div>
+                  <span class="inline-block px-4 py-1 rounded-md border border-[#5ef268]/70 bg-[#07140a] text-[#6df779] text-xs font-semibold">일시정지</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Concise Roadmap -->
+          <div class="lg:col-span-5 anim d3 glass-card p-6 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold text-[#6df779] mb-4">How It Works</h3>
+              <ul class="space-y-3.5 text-sm lg:text-base text-[#c8e6ce]">
+                <li><strong class="text-[#e6f7ea]">▸ Vector SVG:</strong> ultra-light &amp; sharp on green AR optics</li>
+                <li><strong class="text-[#e6f7ea]">▸ Rep-synced:</strong> frame advances on each sensor peak</li>
+                <li><strong class="text-[#e6f7ea]">▸ Pre-stage preview:</strong> loops demo tempo before start</li>
+                <li><strong class="text-[#e6f7ea]">▸ Safe fallback:</strong> static pose + cue if FPS drops</li>
+              </ul>
+            </div>
+            <div class="p-3 rounded-xl bg-[#08150c] border border-[#5ef268]/35 text-xs font-mono text-[#8ef997]">
+              NEXT: VERIFY FPS &amp; BATTERY ON AIUI STUDIO
+            </div>
+          </div>
+        </div>
+
+        <footer class="flex items-center justify-between text-xs font-mono text-[#62856a] pt-3 border-t border-[#5ef268]/15">
+          <span>HYROX CHAPTER 10 · ROKID AIUI 0.19.0</span>
+          <span>5 / 5</span>
+        </footer>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== VIDEO PLAYER CONTROLS ==================== -->
+  <div class="shrink-0 bg-[#070d09]/95 border-t border-[#5ef268]/20 px-4 lg:px-8 py-2.5">
+    <div class="max-w-[1360px] mx-auto flex flex-col gap-2">
+      <div id="timeline" class="grid grid-cols-5 gap-2"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <button id="btnPlay" class="px-3.5 py-1.5 rounded-lg bg-[#5ef268] text-black font-bold hover:bg-[#7bf783] transition flex items-center gap-1.5 cursor-pointer">
+            <span id="playIcon">❚❚</span>
+            <span id="playLabel">Pause</span>
+          </button>
+          <button id="btnPrev" class="px-2.5 py-1.5 rounded-lg bg-[#0f1f14] border border-[#5ef268]/30 text-[#c8e6ce] hover:border-[#5ef268] cursor-pointer">◀</button>
+          <button id="btnNext" class="px-2.5 py-1.5 rounded-lg bg-[#0f1f14] border border-[#5ef268]/30 text-[#c8e6ce] hover:border-[#5ef268] cursor-pointer">▶</button>
+          <button id="btnRestart" class="px-2.5 py-1.5 rounded-lg bg-[#0f1f14] border border-[#5ef268]/30 text-[#c8e6ce] hover:border-[#5ef268] cursor-pointer">↺ Restart</button>
+          <span id="slideCounter" class="ml-2 font-mono text-[#7ca886]">Slide 1 / 5 · Title &amp; HUD</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnSpeed" class="px-2.5 py-1.5 rounded-lg bg-[#0f1f14] border border-[#5ef268]/30 text-[#6df779] font-mono hover:border-[#5ef268] cursor-pointer">1.0x</button>
+          <button id="btnLoop" class="px-2.5 py-1.5 rounded-lg bg-[#112a18] border border-[#5ef268]/60 text-[#6df779] font-mono cursor-pointer">Loop: ON</button>
+          <button id="btnFullscreen" class="px-2.5 py-1.5 rounded-lg bg-[#0f1f14] border border-[#5ef268]/30 text-[#c8e6ce] hover:border-[#5ef268] cursor-pointer">⛶ Fullscreen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const timelineEl = document.getElementById('timeline');
+    const btnPlay = document.getElementById('btnPlay');
+    const playIcon = document.getElementById('playIcon');
+    const playLabel = document.getElementById('playLabel');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const btnRestart = document.getElementById('btnRestart');
+    const btnSpeed = document.getElementById('btnSpeed');
+    const btnLoop = document.getElementById('btnLoop');
+    const btnFullscreen = document.getElementById('btnFullscreen');
+    const slideCounter = document.getElementById('slideCounter');
+
+    const BASE_DURATION = 6500;
+    const speeds = [0.75, 1.0, 1.5];
+    let speedIdx = 1;
+    let current = 0;
+    let playing = true;
+    let loop = true;
+    let elapsed = 0;
+    let lastTick = performance.now();
+
+    const segFills = [];
+    slides.forEach((s, idx) => {
+      const title = s.dataset.title || `Slide ${idx + 1}`;
+      const wrap = document.createElement('button');
+      wrap.className = 'group text-left cursor-pointer focus:outline-none';
+      wrap.innerHTML = `
+        <div class="h-1.5 w-full rounded-full bg-[#132618] overflow-hidden mb-1">
+          <div class="seg-fill h-full bg-[#5ef268]" style="width: 0%"></div>
+        </div>
+        <div class="text-[10px] font-mono truncate text-[#62856a] group-hover:text-[#9be8a4]">${idx + 1}. ${title}</div>
+      `;
+      wrap.addEventListener('click', () => goTo(idx));
+      timelineEl.appendChild(wrap);
+      segFills.push(wrap.querySelector('.seg-fill'));
+    });
+
+    function updateUI() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      slideCounter.textContent = `Slide ${current + 1} / ${slides.length} · ${slides[current].dataset.title || ''}`;
+      playIcon.textContent = playing ? '❚❚' : '▶';
+      playLabel.textContent = playing ? 'Pause' : 'Play';
+      segFills.forEach((fill, i) => {
+        if (i < current) fill.style.width = '100%';
+        else if (i > current) fill.style.width = '0%';
+      });
+    }
+
+    function goTo(idx) {
+      current = (idx + slides.length) % slides.length;
+      elapsed = 0;
+      updateUI();
+    }
+
+    btnPlay.addEventListener('click', () => { playing = !playing; lastTick = performance.now(); updateUI(); });
+    btnPrev.addEventListener('click', () => goTo(current - 1));
+    btnNext.addEventListener('click', () => goTo(current + 1));
+    btnRestart.addEventListener('click', () => { playing = true; goTo(0); });
+    btnSpeed.addEventListener('click', () => {
+      speedIdx = (speedIdx + 1) % speeds.length;
+      btnSpeed.textContent = `${speeds[speedIdx].toFixed(2).replace(/\.00$/, '.0')}x`;
+    });
+    btnLoop.addEventListener('click', () => {
+      loop = !loop;
+      btnLoop.textContent = `Loop: ${loop ? 'ON' : 'OFF'}`;
+      btnLoop.className = loop
+        ? 'px-2.5 py-1.5 rounded-lg bg-[#112a18] border border-[#5ef268]/60 text-[#6df779] font-mono cursor-pointer'
+        : 'px-2.5 py-1.5 rounded-lg bg-[#0f1f14] border border-[#5ef268]/25 text-[#7ca886] font-mono cursor-pointer';
+    });
+    btnFullscreen.addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { e.preventDefault(); btnPlay.click(); }
+      else if (e.code === 'ArrowRight') goTo(current + 1);
+      else if (e.code === 'ArrowLeft') goTo(current - 1);
+      else if (e.key.toLowerCase() === 'f') btnFullscreen.click();
+    });
+
+    function tick(now) {
+      const dt = now - lastTick;
+      lastTick = now;
+      if (playing) {
+        const dur = BASE_DURATION / speeds[speedIdx];
+        elapsed += dt;
+        segFills[current].style.width = `${Math.min(100, (elapsed / dur) * 100)}%`;
+        if (elapsed >= dur) {
+          if (current < slides.length - 1) goTo(current + 1);
+          else if (loop) goTo(0);
+          else { playing = false; updateUI(); }
+        }
+      }
+      drawAccelWaveform(now);
+      requestAnimationFrame(tick);
+    }
+
+    // Slide 1 HUD Sim
+    let hudSec = 48, hudSteps = 42, hudPts = 240, hudCombo = 7;
+    setInterval(() => {
+      hudSec = hudSec > 1 ? hudSec - 1 : 60;
+      hudSteps = hudSteps < 110 ? hudSteps + 2 : 12;
+      hudPts = hudSteps === 12 ? 120 : hudPts + 15;
+      hudCombo = hudSteps === 12 ? 3 : Math.min(28, hudCombo + 1);
+      const mult = hudCombo >= 24 ? 'x3.0' : hudCombo >= 12 ? 'x2.0' : hudCombo >= 5 ? 'x1.5' : 'x1.0';
+      const rank = hudPts >= 600 ? 'ELITE' : hudPts >= 350 ? 'PRO' : 'FINISHER';
+      document.getElementById('hud-timer').textContent = `00:${String(hudSec).padStart(2, '0')}`;
+      document.getElementById('hud-steps').textContent = hudSteps;
+      document.getElementById('hud-bar').style.width = `${Math.round((hudSteps / 110) * 100)}%`;
+      document.getElementById('hud-pts').textContent = `${hudPts} PTS · ${mult}`;
+      document.getElementById('hud-combo').textContent = `${hudCombo}x · ${rank}`;
+    }, 1000);
+
+    // Slide 3 Accel Waveform
+    const canvas = document.getElementById('accelCanvas');
+    const ctx = canvas.getContext('2d');
+    function drawAccelWaveform(now) {
+      if (!ctx) return;
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(94, 242, 104, 0.22)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(0, h * 0.55); ctx.lineTo(w, h * 0.55); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+      ctx.beginPath(); ctx.moveTo(0, h * 0.26); ctx.lineTo(w, h * 0.26); ctx.stroke();
+
+      const t = now * 0.0034;
+      ctx.strokeStyle = '#5ef268';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      const peaks = [];
+      for (let x = 0; x < w; x += 2) {
+        const phase = (x / 46) - t;
+        const wave = Math.sin(phase) * 0.55 + Math.sin(phase * 2.1) * 0.28 + Math.cos(phase * 0.5) * 0.12;
+        const y = h * 0.55 - wave * (h * 0.38);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        if (x > 10 && x < w - 10 && y < h * 0.24 && Math.abs(Math.cos(phase)) < 0.08) {
+          if (peaks.length === 0 || x - peaks[peaks.length - 1].x > 70) peaks.push({ x, y });
+        }
+      }
+      ctx.stroke();
+      peaks.forEach(p => {
+        ctx.fillStyle = '#5ef268';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    // ==================== SLIDE 5: LIVE FAST-MOTION POSE UI ====================
+    const exercises = [
+      {
+        stage: '2/8 · STN 1 (STATION)',
+        name: '버피',
+        cues: ['가슴 바닥', '코어 고정', '점프 시 팔 머리 위'],
+        trackLabel: '트래킹 (회)',
+        timer: '00:12',
+        total: '전체 08:30',
+        pts: '345 PTS · x2.0',
+        combo: '21연속 · FINISHER',
+        target: 10,
+        count: 2,
+        frames: [
+          { head: [44, 42], body: 'M46 53 L48 76', arms: 'M47 56 L78 60', legs: 'M48 76 L74 80 L72 104' },
+          { head: [26, 76], body: 'M35 80 L94 98', arms: 'M38 82 L38 104', legs: 'M94 98 L98 104' },
+          { head: [60, 26], body: 'M60 36 L60 68', arms: 'M60 42 L42 12 M60 42 L78 12', legs: 'M60 68 L52 96 M60 68 L68 96' }
+        ]
+      },
+      {
+        stage: '1/8 · RUN 1 (RUN)',
+        name: '셔틀 워밍업 런',
+        cues: ['시선 15m 전방', '팔꿈치 90° 유지', '앞발 가볍게 착지'],
+        trackLabel: '트래킹 (스텝)',
+        timer: '00:48',
+        total: '전체 09:48',
+        pts: '180 PTS · x1.5',
+        combo: '11연속 · ROOKIE',
+        target: 110,
+        count: 42,
+        frames: [
+          { head: [62, 22], body: 'M62 32 L57 65', arms: 'M60 40 L79 50 M60 40 L42 54', legs: 'M57 65 L78 86 L74 104 M57 65 L39 84 L28 96' },
+          { head: [60, 19], body: 'M60 29 L58 62', arms: 'M59 38 L70 54 M59 38 L48 54', legs: 'M58 62 L66 84 L62 101 M58 62 L50 84 L46 98' },
+          { head: [62, 22], body: 'M62 32 L57 65', arms: 'M60 40 L42 50 M60 40 L79 54', legs: 'M57 65 L39 86 L34 104 M57 65 L78 84 L88 96' }
+        ]
+      },
+      {
+        stage: '4/8 · STN 2 (STATION)',
+        name: '샌드백 런지',
+        cues: ['상체 곧게 세우기', '앞무릎 90° 정렬', '뒷무릎 바닥 가까이'],
+        trackLabel: '트래킹 (회)',
+        timer: '00:34',
+        total: '전체 06:14',
+        pts: '520 PTS · x2.0',
+        combo: '18연속 · PRO',
+        target: 24,
+        count: 11,
+        frames: [
+          { head: [60, 22], body: 'M60 32 L60 66', arms: 'M60 40 L46 56 M60 40 L74 56', legs: 'M60 66 L54 104 M60 66 L66 104' },
+          { head: [60, 36], body: 'M60 46 L60 76', arms: 'M60 52 L44 66 M60 52 L76 66', legs: 'M60 76 L84 80 L84 104 M60 76 L42 94 L28 102' },
+          { head: [60, 22], body: 'M60 32 L60 66', arms: 'M60 40 L46 56 M60 40 L74 56', legs: 'M60 66 L54 104 M60 66 L66 104' }
+        ]
+      },
+      {
+        stage: '6/8 · STN 3 (STATION)',
+        name: '월볼 스쿼트',
+        cues: ['엉덩이 뒤로 깊게', '무릎 발끝 방향', '일어서며 머리 위 푸시'],
+        trackLabel: '트래킹 (회)',
+        timer: '00:25',
+        total: '전체 03:55',
+        pts: '890 PTS · x3.0',
+        combo: '26연속 · ELITE',
+        target: 30,
+        count: 15,
+        frames: [
+          { head: [60, 22], body: 'M60 32 L60 66', arms: 'M60 40 L44 56 M60 40 L76 56', legs: 'M60 66 L50 104 M60 66 L70 104' },
+          { head: [46, 42], body: 'M48 53 L48 76', arms: 'M49 56 L78 60', legs: 'M48 76 L74 80 L72 104' },
+          { head: [60, 22], body: 'M60 32 L60 66', arms: 'M60 40 L46 14 M60 40 L74 14', legs: 'M60 66 L50 104 M60 66 L70 104' }
+        ]
+      }
+    ];
+
+    let exIdx = 0;
+    let frameIdx = 0;
+    let exFrameCounter = 0;
+
+    const pHead = document.getElementById('pHead');
+    const pBody = document.getElementById('pBody');
+    const pArms = document.getElementById('pArms');
+    const pLegs = document.getElementById('pLegs');
+    const liveStageTag = document.getElementById('liveStageTag');
+    const liveExName = document.getElementById('liveExName');
+    const liveExSummary = document.getElementById('liveExSummary');
+    const liveTimer = document.getElementById('liveTimer');
+    const liveTotalTimer = document.getElementById('liveTotalTimer');
+    const livePtsBadge = document.getElementById('livePtsBadge');
+    const liveTrackLabel = document.getElementById('liveTrackLabel');
+    const liveComboRank = document.getElementById('liveComboRank');
+    const liveCue1 = document.getElementById('liveCue1');
+    const liveCue2 = document.getElementById('liveCue2');
+    const liveCue3 = document.getElementById('liveCue3');
+    const liveExCount = document.getElementById('liveExCount');
+    const liveExBar = document.getElementById('liveExBar');
+    const exPills = Array.from(document.querySelectorAll('.ex-pill'));
+
+    function renderExercisePose() {
+      const ex = exercises[exIdx];
+      const f = ex.frames[frameIdx];
+      pHead.setAttribute('cx', f.head[0]);
+      pHead.setAttribute('cy', f.head[1]);
+      pBody.setAttribute('d', f.body);
+      pArms.setAttribute('d', f.arms);
+      pLegs.setAttribute('d', f.legs);
+      liveStageTag.textContent = ex.stage;
+      liveExName.textContent = ex.name;
+      liveExSummary.textContent = ex.cues.join(' · ');
+      liveTimer.textContent = ex.timer;
+      liveTotalTimer.textContent = ex.total;
+      livePtsBadge.textContent = ex.pts;
+      liveTrackLabel.textContent = ex.trackLabel;
+      liveComboRank.textContent = ex.combo;
+      liveCue1.textContent = `• ${ex.cues[0]}`;
+      liveCue2.textContent = `• ${ex.cues[1]}`;
+      liveCue3.textContent = `• ${ex.cues[2]}`;
+      liveExCount.textContent = `${ex.count} / ${ex.target}`;
+      liveExBar.style.width = `${Math.min(100, Math.round((ex.count / ex.target) * 100))}%`;
+      exPills.forEach((p, i) => p.classList.toggle('active', i === exIdx));
+    }
+
+    exPills.forEach((pill, i) => {
+      pill.addEventListener('click', () => {
+        exIdx = i;
+        frameIdx = 0;
+        exFrameCounter = 0;
+        renderExercisePose();
+      });
+    });
+
+    // Fast-motion animation loop (260ms per pose frame, auto-cycles exercise every 9 frames ~2.3s)
+    setInterval(() => {
+      frameIdx = (frameIdx + 1) % exercises[exIdx].frames.length;
+      if (frameIdx === 0) {
+        exercises[exIdx].count = exercises[exIdx].count < exercises[exIdx].target
+          ? exercises[exIdx].count + 1
+          : Math.floor(exercises[exIdx].target * 0.3);
+      }
+      exFrameCounter++;
+      if (exFrameCounter >= 9) {
+        exFrameCounter = 0;
+        exIdx = (exIdx + 1) % exercises.length;
+        frameIdx = 0;
+      }
+      renderExercisePose();
+    }, 260);
+
+    renderExercisePose();
+    updateUI();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
