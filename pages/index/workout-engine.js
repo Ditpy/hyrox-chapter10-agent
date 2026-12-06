@@ -158,24 +158,39 @@ function hasOwn(object, key) {
   return Object.prototype.hasOwnProperty.call(object, key);
 }
 
+const MODE_ALIASES = Object.freeze({
+  '10min': '10min', '10m': '10min', '10': '10min', '10분': '10min', '600': '10min',
+  '5min': '5min', '5m': '5min', '5': '5min', '5분': '5min', '300': '5min'
+});
+
+const DIFFICULTY_ALIASES = Object.freeze({
+  lite: 'lite', light: 'lite', easy: 'lite', '라이트': 'lite', '쉬움': 'lite', '입문': 'lite',
+  standard: 'standard', std: 'standard', normal: 'standard', '표준': 'standard', '보통': 'standard', '기본': 'standard',
+  pro: 'pro', hard: 'pro', '프로': 'pro', '어려움': 'pro', '고급': 'pro'
+});
+
 /**
- * Validates Page query input. Invalid values are reported, never silently
- * replaced by defaults; omitted values use documented defaults.
+ * Validates Page query input. Omitted or null values use documented defaults;
+ * common case/Korean aliases from LLM tool calls are normalized.
  */
 export function normalizeQuery(query) {
   const input = query === undefined || query === null ? {} : query;
   if (typeof input !== 'object' || Array.isArray(input)) {
     return { valid: false, reason: '입력 형식이 올바르지 않습니다.' };
   }
-  const mode = input.mode === undefined || input.mode === '' ? DEFAULT_MODE : input.mode;
-  if (typeof mode !== 'string' || !hasOwn(MODES, mode)) {
+  const rawMode = input.mode === undefined || input.mode === null || input.mode === '' ? DEFAULT_MODE : String(input.mode).trim().toLowerCase();
+  if (!hasOwn(MODE_ALIASES, rawMode)) {
     return { valid: false, reason: 'mode는 10min 또는 5min이어야 합니다.' };
   }
-  const difficulty = input.difficulty === undefined || input.difficulty === '' ? DEFAULT_DIFFICULTY : input.difficulty;
-  if (typeof difficulty !== 'string' || !hasOwn(DIFFICULTIES, difficulty)) {
+  const mode = MODE_ALIASES[rawMode];
+
+  const rawDiff = input.difficulty === undefined || input.difficulty === null || input.difficulty === '' ? DEFAULT_DIFFICULTY : String(input.difficulty).trim().toLowerCase();
+  if (!hasOwn(DIFFICULTY_ALIASES, rawDiff)) {
     return { valid: false, reason: 'difficulty는 lite, standard, pro 중 하나여야 합니다.' };
   }
-  if (input.chapterTitle !== undefined && typeof input.chapterTitle !== 'string') {
+  const difficulty = DIFFICULTY_ALIASES[rawDiff];
+
+  if (input.chapterTitle !== undefined && input.chapterTitle !== null && typeof input.chapterTitle !== 'string') {
     return { valid: false, reason: 'chapterTitle은 문자열이어야 합니다.' };
   }
   const rawTitle = typeof input.chapterTitle === 'string' ? input.chapterTitle.trim() : '';
